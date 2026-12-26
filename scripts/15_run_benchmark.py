@@ -8,8 +8,6 @@ import importlib.util
 import json
 import os
 import re
-import shutil
-import stat
 import subprocess
 import sys
 import tempfile
@@ -20,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from openpcb.task_files import read_board, stage_project
 from openpcb.judge import drc_continuous_metrics, extract_reference_manifest_v04, manifest_canonical_sha256
 from openpcb.task_contract import (
     build_task_contract, read_project_rules, sync_candidate_kicad_pro,
@@ -31,7 +30,6 @@ routing = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(routing)
 
 IMAGE_ID = re.compile(r"sha256:[0-9a-f]{64}")
-MAX_BOARD_BYTES = 32 * 1024 * 1024
 TIME_SCOPE = "solver_container_wall_including_startup_excluding_setup_and_scoring"
 
 
@@ -77,18 +75,6 @@ def container(image, args, mounts, timeout, *, solver=False):
         # A timed-out client may leave a live container. Remove it before reading any output.
         subprocess.run(["docker", "rm", "-f", name], stdout=subprocess.DEVNULL,
                        stderr=subprocess.DEVNULL, timeout=30, check=False)
-
-
-def read_board(path):
-    # Read one bounded regular file. A symlink, FIFO or directory is not a submission.
-    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
-        info = os.fstat(stream.fileno())
-        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= MAX_BOARD_BYTES:
-            raise ValueError("invalid board artifact")
-        data = stream.read(MAX_BOARD_BYTES + 1)
-    if not 0 < len(data) <= MAX_BOARD_BYTES:
-        raise ValueError("invalid board size")
-    return data
 
 
 def stage_task(entry, cache, directory):
@@ -190,10 +176,7 @@ def run_task(entry, cache, solver_image, judge_image, command, timeout, verify_t
         trusted.mkdir()
         project = trusted / "project"
         project.mkdir()
-        for suffix in (".kicad_sch", ".kicad_dru", ".kicad_pro"):
-            sibling = board.with_suffix(suffix)
-            if sibling.is_file():
-                shutil.copyfile(sibling, project / sibling.name)
+        stage_project(task, board.parent, project)
         (trusted / "candidate.kicad_pcb").write_bytes(candidate)
         write_json(trusted / "task.json", task)
         write_json(trusted / "reference.json", manifest)

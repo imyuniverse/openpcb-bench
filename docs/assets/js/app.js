@@ -50,11 +50,11 @@ function pageHead(extra='',ov={}){
  const lead=ov.desc??T(page+'Desc','p','lead');
  return `<div class="pagehead" data-fx="calm"><p class="cap eyebrow">${eyebrow}</p><div class="row">${h1}${extra}</div>${lead}</div>`
 }
-function judgeSrc(line,label){
+function judgeSrc(line,label,file='openpcb/judge.py'){
  const repo=typeof cfg!=='undefined'?cfg?.REPO_URL:'';
- const ref=D?.meta?.commit||'main';
- const path=`openpcb/judge.py#L${line}`;
- const text=label||`openpcb/judge.py:${line}`;
+ const ref='276d5014ba77ff65d8853e5796d52cbee360c252';
+ const path=`${file}#L${line}`;
+ const text=label||`${file}:${line}`;
  if(!repo)return `<code class="mono">${esc(text)}</code>`;
  return `<a class="link mono" href="${esc(repo)}/blob/${esc(ref)}/${path}" target="_blank" rel="noopener noreferrer">${esc(text)}${icon('ext')}</a>`;
 }
@@ -65,19 +65,19 @@ function formula(){
 }
 function metricFormulas(){
  const row=(name,expr,source)=>[`<b>${T(name)}</b>`,`<span class="mono">${T(expr)}</span>`,source];
- const runner=`<span class="muted">${T('fmSourceRunner')}</span>`;
+ const runner=judgeSrc(975,t('fmSourceRunner'),'docs/assets/js/data.js');
  const rows=[
   row('fmPassName','fmPassExpr',`${judgeSrc(2674)} · ${judgeSrc(2818)}`),
-  row('fmDrcName','fmDrcExpr',`${judgeSrc(2334)} · ${judgeSrc(2342)}`),
-  row('fmOpenName','fmOpenExpr',judgeSrc(2555)),
-  row('fmHardName','fmHardExpr',judgeSrc(2674)),
+  row('fmDrcName','fmDrcExpr',`${judgeSrc(83,null,'openpcb/kicad_runner.py')} · ${judgeSrc(2334)} · ${judgeSrc(2342)}`),
+  row('fmOpenName','fmOpenExpr',judgeSrc(90,null,'openpcb/kicad_runner.py')),
+  row('fmHardName','fmHardExpr',`${judgeSrc(2552)} · ${judgeSrc(2674)}`),
   row('fmLengthName','fmLengthExpr',`${judgeSrc(2300)} · ${judgeSrc(2326)}`),
   row('fmViaName','fmViaExpr',`${judgeSrc(2309)} · ${judgeSrc(2325)}`),
   row('fmCraftName','fmCraftExpr',`${judgeSrc(1365)} · ${judgeSrc(1407)}`),
   row('fmEfdpName','fmEfdpExpr',`${judgeSrc(2690)} · ${judgeSrc(2829)}`),
   row('fmElectricalName','fmElectricalExpr',judgeSrc(2675)),
   row('fmTimeName','fmTimeExpr',runner),
-  row('fmTokenName','fmTokenExpr',runner),
+  row('fmTokenName','fmTokenExpr',judgeSrc(973,t('fmSourceRunner'),'docs/assets/js/data.js')),
  ];
  return `<section id="metric-formulas"><h2>${T('guideFormulaTitle')}</h2><p>${T('guideFormulaIntro')}</p>${table([T('guideFormulaMetric'),T('guideFormulaExpr'),T('guideFormulaSource')],rows,'formulaTable')}<p class="muted">${T('guideFormulaNote')}</p></section>`;
 }

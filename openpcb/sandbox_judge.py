@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 from .judge import manifest_canonical_sha256
+from .task_files import stage_project
 from .task_eval import evaluate_task_board
 from .versions import JUDGE_V04_VERSION, KICAD_VERSION_PIN
 
@@ -25,10 +26,7 @@ def main() -> None:
     directory.mkdir()
     board = directory / task["board"]
     shutil.copyfile(source / "candidate.kicad_pcb", board)
-    for suffix in (".kicad_pro", ".kicad_sch", ".kicad_dru"):
-        sibling = (source / "project" / board.name).with_suffix(suffix)
-        if sibling.is_file():
-            shutil.copyfile(sibling, board.with_suffix(suffix))
+    stage_project(task, source / "project", directory)
 
     verdict = evaluate_task_board(board, task, manifest, in_sandbox=True)
     observed = (verdict.get("drc_summary") or {}).get("kicad_version")
