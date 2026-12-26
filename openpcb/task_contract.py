@@ -138,6 +138,10 @@ def resolve_rules(project_rules: dict[str, Any], fab_tier: str) -> dict[str, Any
         "derived_from": "min_drill_mm + 2 * min_annular_ring_mm",
     })
 
+    effective = {r["rule"]: r["effective_minimum"] for r in resolution}
+    # This combines project and tier constraints, unlike the tier-only derived floor.
+    via_floor = max(effective["min_via_diameter_mm"],
+                    effective["min_drill_mm"] + 2 * effective["min_annular_ring_mm"])
     project_only: list[dict[str, Any]] = []
     for key in PROJECT_ONLY_RULES:
         val = _num(project_rules.get(key))
@@ -151,7 +155,7 @@ def resolve_rules(project_rules: dict[str, Any], fab_tier: str) -> dict[str, Any
             "effective_value": _clean(val),
             "governing": "project",
             "stricter_by": "project (.kicad_pro)",
-            "unit": "mm",
+            "unit": "count" if key == "min_resolved_spokes" else "mm",
             "note": "preserved verbatim by the judge; never relaxed by the fab tier",
         })
 
@@ -183,7 +187,7 @@ def resolve_rules(project_rules: dict[str, Any], fab_tier: str) -> dict[str, Any
             "effective_minimum": row["effective_value"],
             "governing": "project",
             "stricter_by": "project (.kicad_pro)",
-            "unit": "mm",
+            "unit": row["unit"],
             "scope": "project_only",
         })
         seen.add(row["rule"])
@@ -203,6 +207,7 @@ def resolve_rules(project_rules: dict[str, Any], fab_tier: str) -> dict[str, Any
         },
         "project_rules": project_rules,
         "rule_resolution": resolution,
+        "combined_through_via_min_mm": _clean(via_floor),
         "stricter_project_rules": stricter_project,
         "project_only_rules": project_only,
     }
@@ -246,7 +251,7 @@ def input_file_entries(board_path: Path) -> list[dict[str, Any]]:
             True,
         )
     for path in sorted(parent.glob("*.kicad_dru")):
-        add(path, "optional custom KiCad design rules preserved verbatim by the judge", False)
+        add(path, "custom KiCad design rules preserved verbatim by the judge", True)
     return entries
 
 
@@ -268,7 +273,7 @@ def build_prompt(
     lines.append(
         "Starting from the unrouted board, route every net on the existing copper layers while preserving "
         "the board outline, component placement, netlist, schematic and project rules. "
-        "Primary target: complete connectivity plus zero strict KiCad 9.0.9 DRC errors. "
+        "Primary target: pass Integrity, L1, schematic parity and L2 fabrication limits with zero unconnected items and zero strict KiCad 9.0.9 DRC errors. "
         "Secondary, non-gating quality metrics: total trace length, via count and the track-angle Craft score. "
         "Any routing method or planner is allowed; this task does not prescribe an algorithm or tool."
     )
@@ -313,6 +318,10 @@ def build_prompt(
             f"- `{row['rule']}` (project `{row['project_rule']}`={p}; fab tier={f}): "
             f"effective minimum {eff}; stricter side: {row['stricter_by']}."
         )
+    lines.append(
+        f"- Combined through-via diameter floor at minimum drill: {rules['combined_through_via_min_mm']} mm. "
+        "For larger drills also require diameter >= actual drill + twice the effective annular ring."
+    )
     if rules["project_only_rules"]:
         lines.append("")
         lines.append(
@@ -320,7 +329,7 @@ def build_prompt(
             "stricter side: project (.kicad_pro):"
         )
         for row in rules["project_only_rules"]:
-            lines.append(f"- `{row['rule']}` = {row['project_value']} mm (project `.kicad_pro`)")
+            lines.append(f"- `{row['rule']}` = {row['project_value']} {row['unit']} (project `.kicad_pro`)")
     lines.append("")
     lines.append("## Output format")
     lines.append(
@@ -344,7 +353,7 @@ def build_prompt(
         f"(`task_id=\"{task_id}\"`, `task_version=\"{TASK_VERSION}\"`, `fab_tier=\"{fab_tier}\"`, "
         "`reference_manifest` derived from the unrouted input board, "
         f"`expected_manifest_sha256=\"{reference_sha256}\"`, "
-        f"`reference_pad_count={reference_pad_count}`, `strict_drc=True`, `schematic_parity=True`) "
+        f"`reference_pad_count={reference_pad_count}`, `schematic_parity=True`, with strict DRC applied internally) "
         "and exits 0 only when the hard gates pass. It reports `hard_gates_status`, "
         "`failing_rules` and any drill/process failure before submission. "
         "At the KiCad level the same `.kicad_pro` settings are used by "
@@ -384,15 +393,26 @@ def build_task_contract(
 ) -> dict[str, Any]:
     """Build the complete per-task contract from an already-synchronized task directory."""
     pro_path = board_path.with_suffix(".kicad_pro")
-    rules = resolve_rules(project_rules if project_rules is not None else read_project_rules(pro_path), fab_tier)
     inputs = input_file_entries(board_path)
+    actual = read_project_rules(pro_path)
+    rules = resolve_rules(actual, fab_tier)
+    classes = json.loads(pro_path.read_text()).get("net_settings", {}).get("classes", []) if pro_path.exists() else []
+    presets = [{key: c.get(key) for key in ("name", "track_width", "via_diameter", "via_drill", "clearance")}
+               for c in classes]
     if input_sha256 is None:
         input_sha256 = hashlib.sha256(board_path.read_bytes()).hexdigest()
     prompt = build_prompt(
         task_id, board_path.name, fab_tier, rules, inputs, reference_pad_count, reference_sha256
     )
+    if presets:
+        prompt += ("\n\n## Net classes (mm)\n"
+                   "Track and via sizes are routing presets. They may be below the required minima. "
+                   "Check exported DSN widths and via sizes before routing. Enforce clearance rules separately.\n"
+                   + json.dumps(presets, ensure_ascii=False))
     return {
         "schema": TASK_CONTRACT_SCHEMA,
+        "net_class_presets": presets,
+        "original_project_rules": project_rules if project_rules is not None else actual,
         "id": task_id,
         "board": board_path.name,
         "fab_tier": fab_tier,

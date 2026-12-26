@@ -137,10 +137,10 @@ function publicScoreTable(){
   return {
    order,id:run.id,group:run.id==='step5'?'publicModels':'publicRouters',html,
    sort:[label.toLowerCase(),run.pass!=null&&n?run.pass/n:null,num(run.errors),num(run.opens),
-         num(run.length),num(run.vias),num(run.craft),num(run.seconds),-1]
+         num(run.length),num(run.vias),num(run.craft),num(run.seconds),null]
   };
  });
- const sorted=publicSortIndex>=0&&publicSortIndex<columns.length;
+ const sorted=publicSortIndex>=0&&publicSortIndex<columns.length-1;
  const visible=sorted?[...rows].sort((a,b)=>{
   const va=a.sort[publicSortIndex],vb=b.sort[publicSortIndex];
   if(va==null&&vb==null)return a.order-b.order;
@@ -152,6 +152,7 @@ function publicScoreTable(){
   return d||a.order-b.order;
  }):rows;
  const head=columns.map((k,i)=>{
+  if(k==='runElectrical')return `<th scope="col">${T(k)}</th>`;
   const active=publicSortIndex===i;
   const arrow=active?(publicSortDir===1?'↑':'↓'):'↕';
   const aria=active?(publicSortDir===1?'ascending':'descending'):'none';

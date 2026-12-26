@@ -168,6 +168,7 @@ def extract_reference_manifest(
     geom_or_path: dict[str, Any] | Path,
     *,
     extended: bool = False,
+    in_sandbox: bool = False,
 ) -> dict[str, Any]:
     """Extract immutable reference manifest.
 
@@ -176,7 +177,7 @@ def extract_reference_manifest(
     footprint geometry/pose, stackup signature, copper-pour definitions and rule-file hashes for
     the v0.4 Integrity pre-gate.
     """
-    geom = inspect_board_pcbnew(geom_or_path) if isinstance(geom_or_path, Path) else geom_or_path
+    geom = inspect_board_pcbnew(geom_or_path, in_sandbox=in_sandbox) if isinstance(geom_or_path, Path) else geom_or_path
     if not geom.get("load_ok"):
         raise ValueError(f"Cannot extract reference manifest: {geom.get('error')}")
     fp_pads: dict[str, dict[str, str]] = {}
@@ -268,9 +269,9 @@ def extract_reference_manifest(
     return manifest
 
 
-def extract_reference_manifest_v04(geom_or_path: dict[str, Any] | Path) -> dict[str, Any]:
+def extract_reference_manifest_v04(geom_or_path: dict[str, Any] | Path, *, in_sandbox: bool = False) -> dict[str, Any]:
     """v0.4 extended manifest (old fields + geometry/stackup/zones/rules)."""
-    return extract_reference_manifest(geom_or_path, extended=True)
+    return extract_reference_manifest(geom_or_path, extended=True, in_sandbox=in_sandbox)
 
 
 def manifest_canonical_sha256(manifest: dict[str, Any]) -> str:

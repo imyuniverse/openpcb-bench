@@ -1153,7 +1153,7 @@ test('Public navigation, single score table, matrix and archive placement', () =
     assert.equal((page.match(/<table\b/g)||[]).length, 1);
     assert.match(page, /Step-5[\s\S]*CodeBuddy[\s\S]*7\/9[\s\S]*301[\s\S]*1,596/);
     assert.doesNotMatch(page, /deepseek-flash|data-run="deepseek"|runLegacy/);
-    assert.equal((page.match(/data-public-sort="/g)||[]).length, 9, 'every public score column must expose a sort control');
+    assert.equal((page.match(/data-public-sort="/g)||[]).length, 8, 'only columns with a score can be sorted');
     assert.match(page, /class="public-score-pending"[\s\S]*<details>/);
     assert.doesNotMatch(page, /efdp|s2-shadow|electrical-judge|id="ranked"/i);
     vm.runInContext('publicView="matrix"', ui);
@@ -1172,7 +1172,8 @@ test('Public navigation, single score table, matrix and archive placement', () =
     assert.match(guide, /id="changelog"/);
     assert.match(guide, /EFDP/);
     assert.match(guide, /id="metric-formulas"/, 'guide must document every metric formula');
-    for (const line of [2674, 2334, 2342, 2300, 2309, 1365, 2690]) {
+    assert.match(guide, /276d5014ba77ff65d8853e5796d52cbee360c252\/openpcb\/kicad_runner\.py#L90/);
+    for (const line of [2552, 2674, 2334, 2342, 2300, 2309, 1365, 2690]) {
       assert.match(guide, new RegExp(`openpcb/judge\\.py#L${line}`), `guide must link judge.py line ${line}`);
     }
     assert.equal(ui.__warnings.length, 0);
@@ -1208,15 +1209,16 @@ test('Routing experiments retain actual figures and fail closed on partial evide
   assert.equal(sanitize(missing).some(run=>run.id==='step5'), false);
 });
 
-// 17. Public leaderboard per-column sorting (all 9 columns) and stable toggling.
-test('Public leaderboard sorts every column ascending/descending', () => {
+// 17. Public leaderboard per-column sorting (eight populated columns) and stable toggling.
+test('Public leaderboard sorts populated columns ascending/descending', () => {
   for (const lang of ['zh', 'en']) {
     const ui = loadRenderRuntime(lang, 'leaderboard');
     const site = ui.adaptFromDataJson(clone(RAW_DATA));
     site.routingTasks = clone(RAW_RT.tasks);
     site.routingExperiments = ui.sanitizeRoutingExperiments(JSON.parse(readDoc('docs/data/routing-experiments.json')), site.routingTasks);
     ui.__setD(site);
-    for (let i = 0; i < 9; i++) {
+    assert.doesNotMatch(ui.leaderboard(), /data-public-sort="8"/);
+    for (let i = 0; i < 8; i++) {
       vm.runInContext(`publicSortIndex=${i};publicSortDir=1`, ui);
       const asc = ui.leaderboard();
       assert.match(asc, new RegExp(`<th scope="col" aria-sort="ascending"><button type="button" class="sort-btn" data-public-sort="${i}"`), `column ${i} ascending state`);

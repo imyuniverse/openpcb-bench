@@ -97,6 +97,7 @@ class TaskContractTests(unittest.TestCase):
         track = _row(rules, "min_track_mm")
         self.assertEqual((track["effective_minimum"], track["governing"]), (0.1524, "project"))
         self.assertEqual(track["stricter_by"], "project (.kicad_pro)")
+        self.assertEqual(rules["combined_through_via_min_mm"], 0.554)
         # Derived via diameter: max(project 0.508, drill 0.3 + 2 * annular 0.125 = 0.55) -> fab tier.
         via = _row(rules, "min_via_diameter_mm")
         self.assertEqual((via["effective_minimum"], via["governing"]), (0.55, "fab_tier"))
@@ -178,7 +179,7 @@ class TaskContractTests(unittest.TestCase):
             self.assertEqual(stricter["min_drill_mm"]["stricter_by"], "project (.kicad_pro)")
             paths = [i["path"] for i in task["inputs"]]
             self.assertEqual(paths, ["sample.kicad_pcb", "sample.kicad_pro", "Sub Sheet.kicad_sch", "sample.kicad_sch", "sample.kicad_dru"])
-            self.assertTrue(next(i for i in task["inputs"] if i["path"] == "sample.kicad_dru")["required"] is False)
+            self.assertTrue(next(i for i in task["inputs"] if i["path"] == "sample.kicad_dru")["required"] is True)
             self.assertEqual(task["output"]["path"], "/output/design.kicad_pcb")
             prompt = task["instruction"]
             self.assertEqual(prompt, task["prompt"])
@@ -247,6 +248,7 @@ class TaskContractTests(unittest.TestCase):
                 "reference_sha256": "d" * 64, "input_sha256": self_test._sha256(board),
                 "strict_drc_rules": list(_STRICT_KICAD_DRC_ERROR_RULES),
                 "project_rules": PICO_RGB_RULES,
+                "inputs": task_contract.input_file_entries(board),
             }
             (task_dir / "task.json").write_text(json.dumps(task), encoding="utf-8")
             verdict = {"hard_gates_status": "PASS", "integrity": "PASS", "drc_summary": {"error_count": 0}, "findings": []}

@@ -9,7 +9,6 @@ import argparse
 import hashlib
 import importlib.util
 import json
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -17,6 +16,7 @@ from typing import Any
 
 from .judge import extract_reference_manifest_v04, manifest_canonical_sha256
 from .task_contract import TASK_CONTRACT_SCHEMA, TASK_VERSION, resolve_rules
+from .task_files import read_board, stage_project
 from .task_eval import evaluate_task_board
 
 
@@ -69,6 +69,7 @@ def _summary(verdict: dict[str, Any], task: dict[str, Any]) -> dict[str, Any]:
         "kicad_version": verdict.get("kicad_version"),
         "hard_gates_status": verdict.get("hard_gates_status"),
         "integrity": verdict.get("integrity"),
+        "layers": verdict.get("layers"),
         "passed": bool(hard_pass),
         "kicad_raw_drc_passed": verdict.get("kicad_raw_drc_passed"),
         "drc_passed": verdict.get("drc_passed"),
@@ -80,7 +81,7 @@ def _summary(verdict: dict[str, Any], task: dict[str, Any]) -> dict[str, Any]:
         "drill_failures": drill_failures,
         "fab_tier": verdict.get("fab_tier"),
         "continuous_metrics": verdict.get("continuous_metrics"),
-        "craft": verdict.get("craft"),
+        "craft": verdict.get("track_angle_craft"),
         "failures": failures,
     }
 
@@ -102,7 +103,7 @@ def run_self_test(
             raise ValueError(f"task contract missing required field: {key}")
     if board_path is None:
         board_path = Path("/output/design.kicad_pcb")
-    board_path = Path(board_path).resolve()
+    board_path = Path(board_path).absolute()
     project_dir = Path(project_dir).resolve() if project_dir is not None else task_dir
 
     input_board = task_dir / task["board"]
@@ -110,11 +111,9 @@ def run_self_test(
         raise ValueError(f"task input board is missing: {input_board}")
     if task.get("input_sha256") and _sha256(input_board) != task["input_sha256"]:
         raise ValueError("task input board SHA-256 does not match task.json input_sha256")
-    if not board_path.is_file():
-        raise ValueError(f"candidate board does not exist: {board_path}")
-    if board_path.resolve() == input_board.resolve():
-        pass  # testing the unrouted input is allowed; it will simply fail the gates
-    manifest = extract_reference_manifest_v04(input_board)
+    candidate = read_board(board_path)
+    use_sandbox = _have_pcbnew() if in_sandbox is None else bool(in_sandbox)
+    manifest = extract_reference_manifest_v04(input_board, in_sandbox=use_sandbox)
     actual_sha = manifest_canonical_sha256(manifest)
     if actual_sha != task["reference_sha256"]:
         raise ValueError(
@@ -124,7 +123,6 @@ def run_self_test(
     if pads != task["reference_pad_count"]:
         raise ValueError(f"reference pad count mismatch: expected {task['reference_pad_count']}, got {pads}")
 
-    use_sandbox = _have_pcbnew() if in_sandbox is None else bool(in_sandbox)
     staging_parent = None if use_sandbox else project_dir
     try:
         tmp_ctx = tempfile.TemporaryDirectory(
@@ -135,11 +133,8 @@ def run_self_test(
     with tmp_ctx as tmp:
         stage = Path(tmp)
         staged_board = stage / task["board"]
-        shutil.copyfile(board_path, staged_board)
-        for suffix in (".kicad_pro", ".kicad_sch", ".kicad_dru"):
-            sibling = (project_dir / task["board"]).with_suffix(suffix)
-            if sibling.is_file():
-                shutil.copyfile(sibling, staged_board.with_suffix(suffix))
+        staged_board.write_bytes(candidate)
+        stage_project(task, project_dir, stage)
         verdict = evaluate_task_board(staged_board, task, manifest, in_sandbox=use_sandbox)
     summary = _summary(verdict, task)
     summary["canonical_rules"] = {
@@ -165,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
             in_sandbox=True if args.in_sandbox else None,
         )
     except Exception as exc:  # fail closed with a machine-readable error
-        error = {"schema": "nutpcb.self-test/1", "passed": False, "matches_judge": True, "error": str(exc)}
+        error = {"schema": "nutpcb.self-test/1", "passed": False, "matches_judge": False, "error": str(exc)}
         print(json.dumps(error, ensure_ascii=False, indent=2))
         return 2
     text = json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False) + "\n"

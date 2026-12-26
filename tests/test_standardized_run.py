@@ -88,3 +88,33 @@ class StandardizedRunTests(unittest.TestCase):
         report["tasks"][0]["verdict"]["continuous_metrics"]["drc"]["errors_per_pad"] = 0.0
         with self.assertRaisesRegex(ValueError, "Inconsistent DRC"):
             runner.validate_run_evidence(report, catalog)
+
+
+class ProjectFileTests(unittest.TestCase):
+    def test_sheet_and_rule_integrity(self):
+        from openpcb.task_contract import input_file_entries
+        from openpcb.task_files import stage_project
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            dest = src / "scored"
+            dest.mkdir()
+            board = src / "board.kicad_pcb"
+            for name in (board.name, "board.kicad_sch", "child.kicad_sch", "board.kicad_dru"):
+                (src / name).write_text(name)
+            task = dict(board=board.name, inputs=input_file_entries(board))
+            stage_project(task, src, dest)
+            self.assertEqual((dest / "child.kicad_sch").read_text(), "child.kicad_sch")
+            (src / "child.kicad_sch").write_text("changed")
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                stage_project(task, src, dest)
+            (src / "child.kicad_sch").unlink()
+            with self.assertRaisesRegex(ValueError, "missing project input"):
+                stage_project(task, src, dest)
+
+    def test_error_does_not_claim_parity(self):
+        import contextlib
+        import io
+        from openpcb import self_test
+        with contextlib.redirect_stdout(io.StringIO()) as report:
+            self.assertEqual(self_test.main(["--task", "absent/task.json"]), 2)
+        self.assertIs(json.loads(report.getvalue())["matches_judge"], False)
