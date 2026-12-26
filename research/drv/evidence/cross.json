@@ -1,0 +1,58 @@
+[
+  {
+    "case": "pressure-control-2.1-original",
+    "errors": 237,
+    "opens": 0,
+    "dsn_sha256": "8d82d61d45c4decb6b468dbb0ba44d33896c9f066a16466b92e2702b6ad17d44",
+    "pcb_sha256": "7048da9b91f0e40d493a0fd3d07c2ca4d573a3bfe01d38f0b769838f1b71ed6f"
+  },
+  {
+    "case": "pressure-control-2.1-aligned",
+    "errors": 2,
+    "opens": 0,
+    "dsn_sha256": "e8c1a4fa8d4d034fdc01f8a42f0f9a7240820825bce7a70ec79a24d7c5e56a29",
+    "pcb_sha256": "c5fac4f9e58a9533fb5fb5c06f28c3baf54871fffa613bc4f9074776111adbc3"
+  },
+  {
+    "case": "pressure-control-2.6-original",
+    "errors": 301,
+    "opens": 0,
+    "dsn_sha256": "8d82d61d45c4decb6b468dbb0ba44d33896c9f066a16466b92e2702b6ad17d44",
+    "pcb_sha256": "085a4684724e32fc2f53e256a07233d4ebce44a2e7bb56bcc7d52677663c7f85"
+  },
+  {
+    "case": "pressure-control-2.6-aligned",
+    "errors": 2,
+    "opens": 0,
+    "dsn_sha256": "e8c1a4fa8d4d034fdc01f8a42f0f9a7240820825bce7a70ec79a24d7c5e56a29",
+    "pcb_sha256": "dd8f51d41e3226810e3b6ffdbb02006a9ebe6824a7fa542de3ef9c23a1db4bf1"
+  },
+  {
+    "case": "power-mon-2.1-original",
+    "errors": 0,
+    "opens": 0,
+    "dsn_sha256": "1b2cf0086af75010a846610c06ab64bdb43855899baf47ae4bd1fbacb3135bc7",
+    "pcb_sha256": "96041320b3d600daebd36b6a6f0723bf2e988f9073febba7f71efc8808b7f7d7"
+  },
+  {
+    "case": "power-mon-2.6-original",
+    "errors": 1,
+    "opens": 0,
+    "dsn_sha256": "1b2cf0086af75010a846610c06ab64bdb43855899baf47ae4bd1fbacb3135bc7",
+    "pcb_sha256": "87932cba68f6f8b5c7e87750a51ba59aaabc131aef7ede128ece70f745f8cdd4"
+  },
+  {
+    "case": "temperature-display-2.1-original",
+    "errors": 0,
+    "opens": 0,
+    "dsn_sha256": "d053f6efeb610b9a174224b867fb6e0c3f1185bd75faf64572896f27b6762a17",
+    "pcb_sha256": "ac6b55537e180e6c1b3546c632c9fce69ea9c44b085167f3cfed8741596a4029"
+  },
+  {
+    "case": "temperature-display-2.6-original",
+    "errors": 0,
+    "opens": 0,
+    "dsn_sha256": "d053f6efeb610b9a174224b867fb6e0c3f1185bd75faf64572896f27b6762a17",
+    "pcb_sha256": "f3bbe7d65231a8a3fe18462880cab25e6f9b94e7e829718af81c942d3328a483"
+  }
+]
