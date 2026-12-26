@@ -1,0 +1,376 @@
+{
+  "base": "276d5014ba77ff65d8853e5796d52cbee360c252",
+  "image": "kicad/kicad@sha256:e638b79b0321f29395a5b783e94bb9f3c73303e8da15da27b8f5cb4b67a37729",
+  "local_ledger_version": "electrical-judge-v0.4.1",
+  "variant_description": {
+    "strict": "NutPCB KiCad stage, tier, parity and strict severity",
+    "native": "same board with project and parity, unpromoted severity, no tier override",
+    "bare": "diagnostic with no project or schematic, not an official score or PCBWorld evaluation"
+  },
+  "rows": [
+    {
+      "id": "temperature-display",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 0,
+      "published_sha": "1bca4edb5e20d535364f88ae3866572a55c71d1641f5007ecc4ce11af2599310",
+      "local_sha": "47b46f4e047c8fa0cb58cfecbe8a3c129f55adfcbb95b4a0cbea3ac582758797",
+      "variants": {
+        "strict": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "native": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "bare": {
+          "errors": 11,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {
+            "copper_edge_clearance": 11
+          },
+          "messages": [
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.2951 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4102 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4513 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4851 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4879 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4908 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4936 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4964 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4992 mm)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "solar-sensor",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 0,
+      "published_sha": "30b1cca9d2123461cf11f8a545f5790c43cc09f51712a2438a840d3c5139cc1a",
+      "local_sha": "da1e43ffb72f03dc0805f38760b35f6fabd0edb4b96a3b79d6c5241a37952d2d",
+      "variants": {
+        "strict": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "native": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "bare": {
+          "errors": 10,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {
+            "clearance": 8,
+            "drill_out_of_range": 2
+          },
+          "messages": [
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1541 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1569 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1671 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1775 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1807 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1955 mm)",
+            "Hole size out of range (board setup constraints min hole 0.3000 mm; actual 0.2540 mm)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "vpp-maker",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 0,
+      "published_sha": "65ef674ac714ee980f812661a6ccdedffbb7382854c75a71d91023fc4493ef9c",
+      "local_sha": "15997e202f3a4649aee87cb0d064d27dd58fa5c3796be5d3b4f471ce4b6a824a",
+      "variants": {
+        "strict": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "native": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "bare": {
+          "errors": 0,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {},
+          "messages": []
+        }
+      }
+    },
+    {
+      "id": "sop-flash",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 0,
+      "published_sha": "971e0ca46e4f83448910c94e90a3be861b44f2243800eb3ce70a11e1b9040ef5",
+      "local_sha": "7e36039f6b3e120bddbab3f5fe99972a873f1d1e693d18b9620a81752a682c46",
+      "variants": {
+        "strict": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "native": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "bare": {
+          "errors": 4,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {
+            "copper_edge_clearance": 4
+          },
+          "messages": [
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3950 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4075 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4200 mm)",
+            "Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.4295 mm)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pico-rgb",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 0,
+      "published_sha": "19bc7abfa7a2c260b7046c2abc8a719acdb5ba22a209172f18c9a2cc8afdf0a6",
+      "local_sha": "8a5023e1b5bc5cc787d546a70979c34ca87ceaf76e3fd8ef6665403c0e237f74",
+      "variants": {
+        "strict": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "native": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "bare": {
+          "errors": 126,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {
+            "clearance": 114,
+            "drill_out_of_range": 12
+          },
+          "messages": [
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1540 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1541 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1542 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1544 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1562 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1565 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1566 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1567 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1572 mm)",
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1573 mm)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "uni-s3",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 0,
+      "published_sha": "13bd4cca754c6e26464e907e5f9a08c633e33e88aec2e2fbbb7b9c4df22248f6",
+      "local_sha": "f0ca912f0d05f87bba254c9bfed44af2f8b69097e09224e0f42ff05bc64cc4ab",
+      "variants": {
+        "strict": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "native": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "bare": {
+          "errors": 12,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {
+            "drill_out_of_range": 12
+          },
+          "messages": [
+            "Hole size out of range (board setup constraints min hole 0.3000 mm; actual 0.2000 mm)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "power-mon",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 1,
+      "published_sha": "2fa5f396a76b36a996bc341bd1a60e672a4f7258ee7e9c5f5e81f71347e2c739",
+      "local_sha": "c97e05f93f2a07ab9b4647058f3e508d39a4de08e27668e6eeaabef99a9c0ee8",
+      "variants": {
+        "strict": {
+          "errors": 1,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {
+            "clearance": 1
+          },
+          "messages": [
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1975 mm)"
+          ]
+        },
+        "native": {
+          "errors": 1,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {
+            "clearance": 1
+          },
+          "messages": [
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1975 mm)"
+          ]
+        },
+        "bare": {
+          "errors": 1,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {
+            "clearance": 1
+          },
+          "messages": [
+            "Clearance violation ( clearance 0.2000 mm; actual 0.1975 mm)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "drum-io",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 0,
+      "published_sha": "f9f7a41ad75f7190e8d2b0b31f32267c94ab047d25f985a66becfd40cc0c83d8",
+      "local_sha": "b9de64b71477d9f8536918e1959c18f15c30fcdd8aa68e519516f47f67aa753a",
+      "variants": {
+        "strict": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "native": {
+          "errors": 0,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {},
+          "messages": []
+        },
+        "bare": {
+          "errors": 0,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {},
+          "messages": []
+        }
+      }
+    },
+    {
+      "id": "pressure-control",
+      "router": "2.6.0",
+      "binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_binary": "d613acc18d9d3a2e1a0807362f24fb25eb4a6c334150f990038bb21450c5f4f0",
+      "published_errors": 301,
+      "published_sha": "84485f27d9bd7dd685c8f764de637958ef2cf55be465b03b8857f6156fce960a",
+      "local_sha": "194c05444fc8361979076bb730c6c825b32a18f105a62d31a5c3610e4390b8e3",
+      "variants": {
+        "strict": {
+          "errors": 301,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {
+            "drill_out_of_range": 51,
+            "track_width": 199,
+            "via_diameter": 51
+          },
+          "messages": [
+            "Hole size out of range (board setup constraints min hole 0.5000 mm; actual 0.3000 mm)",
+            "Track width (board setup constraints min width 0.4000 mm; actual 0.2000 mm)",
+            "Via diameter (board setup constraints min diameter 1.4000 mm; actual 0.6000 mm)"
+          ]
+        },
+        "native": {
+          "errors": 301,
+          "opens": 0,
+          "parity": 0,
+          "breakdown": {
+            "drill_out_of_range": 51,
+            "track_width": 199,
+            "via_diameter": 51
+          },
+          "messages": [
+            "Hole size out of range (board setup constraints min hole 0.5000 mm; actual 0.3000 mm)",
+            "Track width (board setup constraints min width 0.4000 mm; actual 0.2000 mm)",
+            "Via diameter (board setup constraints min diameter 1.4000 mm; actual 0.6000 mm)"
+          ]
+        },
+        "bare": {
+          "errors": 0,
+          "opens": 0,
+          "parity": null,
+          "breakdown": {},
+          "messages": []
+        }
+      }
+    }
+  ]
+}
